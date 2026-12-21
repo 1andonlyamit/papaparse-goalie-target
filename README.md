@@ -1,3 +1,5 @@
+> **This is not the official PapaParse repository.** It is an unofficial copy of [mholt/PapaParse](https://github.com/mholt/PapaParse), made as a test target for the [PR Goalie](https://github.com/asadbadra/PR-Goalie) hackathon project. Its pull requests are copies of open pull requests from the original project, credited to their authors. Please send real contributions to the original project.
+
 Parse CSV with JavaScript
 ========================================
 
