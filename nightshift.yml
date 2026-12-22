@@ -1,0 +1,9 @@
+# Settings for the PR Goalie crew. The browser tests are left out: they need Chrome.
+install: npm install --ignore-scripts --no-audit --no-fund
+checks:
+  - name: lint
+    command: npm run lint
+    timeoutSec: 300
+  - name: test
+    command: npm run test-node
+    timeoutSec: 600
