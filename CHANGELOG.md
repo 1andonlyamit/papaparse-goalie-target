@@ -1,5 +1,36 @@
 # Changelog
 
+## 5.7.2
+
+### Security Fixes
+
+- Avoid quadratic processing time for malformed quotes followed by whitespace (#1194, #1198).
+- Rename duplicate headers in linear time to prevent excessive CPU usage with specially crafted input (#1195).
+
+### Bug Fixes
+
+- Fall back to a comma when the delimiter is an empty string (#1193).
+
+## 5.7.1
+
+### Security Fixes
+
+- Apply `escapeFormulae` to the serialized text of arrays and objects to prevent formula escaping bypasses in CSV exports.
+- Avoid quadratic delimiter and newline searches when parsing quoted CSV, preventing excessive CPU usage with specially crafted input.
+
+## 5.7.0
+
+### Features
+
+- Add the `downloadTimeout` option to abort slow remote requests after a configurable duration (#1138, #786)
+
+## 5.6.1
+
+### Bug Fixes
+
+- Call `transformHeader` only once per header in streaming mode (#1130)
+- Prevent header de-duplication from running again after resuming parsing (#1135)
+
 ## 5.6.0
 
 ### Features

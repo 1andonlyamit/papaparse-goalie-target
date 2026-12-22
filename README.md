@@ -1,3 +1,5 @@
+> **This is not the official PapaParse repository.** It is an unofficial copy of [mholt/PapaParse](https://github.com/mholt/PapaParse), made as a test target for the [PR Goalie](https://github.com/asadbadra/PR-Goalie) hackathon project. Its pull requests are copies of open pull requests from the original project, credited to their authors. Please send real contributions to the original project.
+
 Parse CSV with JavaScript
 ========================================
 
@@ -34,7 +36,7 @@ Usage
 import Papa from 'papaparse';
 
 Papa.parse(file, config);
-    
+
 const csv = Papa.unparse(data[, config]);
 ```
 
@@ -71,6 +73,6 @@ Papa Parse is under test. Download this repository, run `npm install`, then `npm
 Contributing
 ------------
 
-To discuss a new feature or ask a question, open an issue. To fix a bug, submit a pull request to be credited with the [contributors](https://github.com/mholt/PapaParse/graphs/contributors)! Remember, a pull request, *with test*, is best. You may also discuss on Twitter with [#PapaParse](https://twitter.com/search?q=%23PapaParse&src=typd&f=realtime) or directly to me, [@mholt6](https://twitter.com/mholt6).
+To discuss a new feature open an issue. To fix a bug, submit a pull request to be credited with the [contributors](https://github.com/mholt/PapaParse/graphs/contributors)! Remember, a pull request, *with test*, is best.
 
 If you contribute a patch, ensure the tests suite is running correctly. We run continuous integration on each pull request and will not accept a patch that breaks the tests.
