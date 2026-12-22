@@ -3106,7 +3106,7 @@ describe('Custom Tests', function() {
 });
 
 (Papa.WORKERS_SUPPORTED ? describe : describe.skip)('Worker step row errors', function() {
-	var csv = '\n \n' + 'id,value,extra\n0,ok,yes\n1,"first\nline",ok\n2\n3,x,y,z\n , , \n4,ok,yes\n5,last\n6,ok,end';
+	var csv = '\n \nid,value,extra\n0,ok,yes\n1,"first\nline",ok\n2\n3,x,y,z\n , , \n4,ok,yes\n5,last\n6,ok,end';
 	var config = {header: true, delimiter: ',', newline: '\n', skipEmptyLines: 'greedy'};
 	var expected = [
 		{data: {id: '0', value: 'ok', extra: 'yes'}, errors: []},
