@@ -147,7 +147,7 @@ export class NetworkStreamer extends ChunkStreamer {
       // No content range, then finish!
       return -1;
     }
-    return parseInt(contentRange.substring(contentRange.lastIndexOf("/") + 1));
+    return Number.parseInt(contentRange.substring(contentRange.lastIndexOf("/") + 1));
   }
 
   /**

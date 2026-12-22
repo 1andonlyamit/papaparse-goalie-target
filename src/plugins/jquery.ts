@@ -71,19 +71,15 @@ export function createJQueryPlugin($: any, Papa?: PapaObject): void {
         $this.attr("type")?.toLowerCase() === "file" &&
         typeof FileReader !== "undefined";
 
-      if (!supported || !element.files || element.files.length === 0) {
-        return true; // continue to next input element
+      if (supported && element.files && element.files.length > 0) {
+        for (let i = 0; i < element.files.length; i++) {
+          queue.push({
+            file: element.files[i],
+            inputElem: element,
+            instanceConfig: $.extend({}, config),
+          });
+        }
       }
-
-      for (let i = 0; i < element.files.length; i++) {
-        queue.push({
-          file: element.files[i],
-          inputElem: element,
-          instanceConfig: $.extend({}, config),
-        });
-      }
-
-      return true; // Always return true to continue iteration
     });
 
     parseNextFile(); // begin parsing

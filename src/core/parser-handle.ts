@@ -470,7 +470,7 @@ export class ParserHandle implements PapaParseParser {
 
     // Number values - check for safe integer range
     if (/^-?\d+$/.test(value)) {
-      const num = parseInt(value, 10);
+      const num = Number.parseInt(value, 10);
       // Check if number exceeds safe integer range
       if (num > Number.MAX_SAFE_INTEGER || num < Number.MIN_SAFE_INTEGER) {
         return value; // Keep as string for precision
@@ -478,7 +478,7 @@ export class ParserHandle implements PapaParseParser {
       return num;
     }
     if (this.testFloat(value)) {
-      return parseFloat(value);
+      return Number.parseFloat(value);
     }
 
     // ISO date values
@@ -496,7 +496,7 @@ export class ParserHandle implements PapaParseParser {
    */
   private testFloat(value: string): boolean {
     if (ParserHandle.FLOAT.test(value)) {
-      const floatValue = parseFloat(value);
+      const floatValue = Number.parseFloat(value);
       if (floatValue > ParserHandle.MIN_FLOAT && floatValue < ParserHandle.MAX_FLOAT) {
         return true;
       }

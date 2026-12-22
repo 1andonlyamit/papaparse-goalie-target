@@ -74,6 +74,7 @@ describe("FastLexer", () => {
     const lexer = createFastLexer();
     lexer.setInput("test,data");
     // Input is stored internally, we'll verify through tokenization
+    expect(lexer.tokenize().tokens.length).toBeGreaterThan(0);
   });
 
   describe("tokenize", () => {

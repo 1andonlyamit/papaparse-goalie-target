@@ -85,7 +85,10 @@ export class GoldenSnapshots {
    * Generate checksum for consistency verification
    */
   private generateChecksum(data: any): string {
-    const serialized = JSON.stringify(data, Object.keys(data).sort());
+    const serialized = JSON.stringify(
+      data,
+      Object.keys(data).sort((a, b) => a.localeCompare(b)),
+    );
     return crypto.createHash("sha256").update(serialized).digest("hex");
   }
 
@@ -202,8 +205,8 @@ export class GoldenSnapshots {
           differences.push(...this.deepCompare(itemPath, expected[i], actual[i]));
         }
       } else {
-        const expectedKeys = Object.keys(expected).sort();
-        const actualKeys = Object.keys(actual).sort();
+        const expectedKeys = Object.keys(expected).sort((a, b) => a.localeCompare(b));
+        const actualKeys = Object.keys(actual).sort((a, b) => a.localeCompare(b));
 
         // Check for missing or extra keys
         for (const key of expectedKeys) {

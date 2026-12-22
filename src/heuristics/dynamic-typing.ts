@@ -12,7 +12,7 @@ export interface DynamicTypingConfig {
  */
 function testFloat(value: string): boolean {
   if (FLOAT.test(value)) {
-    const floatValue = parseFloat(value);
+    const floatValue = Number.parseFloat(value);
     if (floatValue > MIN_FLOAT && floatValue < MAX_FLOAT) {
       return true;
     }
@@ -56,7 +56,7 @@ export function parseDynamic(field: string | number, value: string, config: Dyna
     } else if (value === "false" || value === "FALSE") {
       return false;
     } else if (testFloat(value)) {
-      return parseFloat(value);
+      return Number.parseFloat(value);
     } else if (ISO_DATE.test(value)) {
       return new Date(value);
     } else {

@@ -108,7 +108,7 @@ async function testTypeScriptCompilation(): Promise<void> {
   const { spawn } = require("node:child_process");
 
   return new Promise((resolve, reject) => {
-    const tsc = spawn("npx", ["tsc", "--noEmit"], {
+    const tsc = spawn(process.execPath, [require.resolve("typescript/bin/tsc"), "--noEmit"], {
       cwd: process.cwd(),
       stdio: "inherit",
     });

@@ -57,6 +57,7 @@ describe("StandardLexer", () => {
     const lexer = new StandardLexer(defaultConfig);
     lexer.setInput("test,data");
     // Input is stored internally, we'll verify through tokenization
+    expect(lexer.tokenize().tokens.length).toBeGreaterThan(0);
   });
 
   describe("tokenize - full mode", () => {
