@@ -641,6 +641,26 @@ var CORE_PARSER_TESTS = [
 			}
 		}
 	},
+	{
+		description: "Empty delimiter defaults to comma",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimiter: '' },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [],
+			meta: { delimiter: ',' }
+		}
+	},
+	{
+		description: "Empty delimiter defaults to comma without quotes",
+		input: 'a,b,c\nd,e,f',
+		config: { delimiter: '' },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [],
+			meta: { delimiter: ',' }
+		}
+	},
 
 ];
 
@@ -921,6 +941,28 @@ var PARSE_TESTS = [
 		expected: {
 			data: [['a', 'b', 'c']],
 			errors: []
+		}
+	},
+	{
+		description: "Callback delimiter returning an empty string",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimiter: function() { return ''; } },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: []
+		}
+	},
+	{
+		description: "Empty string in delimitersToGuess",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimitersToGuess: [''] },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [{
+				"type": "Delimiter",
+				"code": "UndetectableDelimiter",
+				"message": "Unable to auto-detect delimiting character; defaulted to ','"
+			}]
 		}
 	},
 	{
@@ -1352,6 +1394,20 @@ var PARSE_TESTS = [
 		}
 	},
 	{
+		description: "Delimiter is guessed correctly when a quoted field holds newlines and other delimiter characters",
+		notes: "A wrong delimiter that splits the quoted field into many pieces can report a higher average field count; the most consistent delimiter (lowest delta) should still win. See issue #1077",
+		input: 'id;title;data\r\n1;row one;"{\n  ""a"": 1,\n  ""b"": 2,\n  ""c"": 3,\n  ""d"": 4\n}"\r\n2;row two;"{\n  ""a"": 1,\n  ""b"": 2,\n  ""c"": 3,\n  ""d"": 4\n}"',
+		config: {},
+		expected: {
+			data: [
+				['id', 'title', 'data'],
+				['1', 'row one', '{\n  "a": 1,\n  "b": 2,\n  "c": 3,\n  "d": 4\n}'],
+				['2', 'row two', '{\n  "a": 1,\n  "b": 2,\n  "c": 3,\n  "d": 4\n}']
+			],
+			errors: []
+		}
+	},
+	{
 		description: "Single quote as quote character",
 		notes: "Must parse correctly when single quote is specified as a quote character",
 		input: "a,b,'c,d'",
@@ -1693,6 +1749,18 @@ describe('Parse Tests', function() {
 		assert.isObject(result.meta.renamedHeaders, 'renamedHeaders should be an object');
 		assert.deepEqual(result.meta.renamedHeaders, {Column_1: 'Column'}, 'renamedHeaders should contain the renamed header mapping');
 	});
+
+	it('downloadTimeout throws when set to a value not parsable by parseInt', function() {
+		assert.throws(function() {
+			Papa.parse('A,B,C', { downloadTimeout: 'not-a-number' });
+		}, /downloadTimeout/);
+	});
+
+	it('downloadTimeout is coerced to a number when parsable', function() {
+		var result = Papa.parse('A,B,C', { downloadTimeout: '5000' });
+
+		assert.deepEqual(result.data, [['A', 'B', 'C']]);
+	});
 });
 
 
@@ -1970,6 +2038,18 @@ var UNPARSE_TESTS = [
 		expected: ''
 	},
 	{
+		description: "Empty input with columns",
+		input: [],
+		config: {columns: ['a', 'b', 'c']},
+		expected: 'a,b,c'
+	},
+	{
+		description: "Empty input with columns and disabled header",
+		input: [],
+		config: {columns: ['a', 'b', 'c'], header: false},
+		expected: ''
+	},
+	{
 		description: "Mismatched field counts in rows",
 		input: [['a', 'b', 'c'], ['d', 'e'], ['f']],
 		expected: 'a,b,c\r\nd,e\r\nf'
@@ -1997,6 +2077,16 @@ var UNPARSE_TESTS = [
 		expected: 'date,not a date\r\n2018-05-04T21:08:03.269Z,16\r\n2018-05-08T15:20:22.000Z,32'
 	},
 	{
+		description: "Invalid Date objects are exported as an empty field",
+		input: [{date: new Date("not a date"), "not a date": 16}],
+		expected: 'date,not a date\r\n,16'
+	},
+	{
+		description: "Date objects with an expanded year are exported in its full ISO representation",
+		input: [{date: new Date("+010000-01-01T00:00:00.000Z"), "not a date": 16}],
+		expected: 'date,not a date\r\n+010000-01-01T00:00:00.000Z,16'
+	},
+	{
 		description: "Returns empty rows when empty rows are passed and skipEmptyLines is false",
 		input: [[null, ' '], [], ['1', '2']],
 		config: {skipEmptyLines: false},
@@ -2013,6 +2103,31 @@ var UNPARSE_TESTS = [
 		input: [[null, ' '], [], ['1', '2']].concat(new Array(500000).fill(['', ''])).concat([['3', '4']]),
 		config: {skipEmptyLines: 'greedy'},
 		expected: '1,2\r\n3,4'
+	},
+	{
+		description: "Skips single-cell rows containing null or undefined when skipEmptyLines is true",
+		notes: "Regression test for issue #1163: unparse threw a TypeError when a row contained a single null or undefined value",
+		input: [[null], ['hello'], [undefined], ['world']],
+		config: {skipEmptyLines: true},
+		expected: 'hello\r\nworld'
+	},
+	{
+		description: "Returns empty rows for single-cell rows containing null or undefined when skipEmptyLines is false",
+		input: [[null], ['hello'], [undefined], ['world']],
+		config: {skipEmptyLines: false},
+		expected: '\r\nhello\r\n\r\nworld'
+	},
+	{
+		description: "Skips single-cell rows containing null or undefined when skipEmptyLines is 'greedy'",
+		input: [[null], ['hello'], [undefined], ['world']],
+		config: {skipEmptyLines: 'greedy'},
+		expected: 'hello\r\nworld'
+	},
+	{
+		description: "Does not skip single-cell rows containing 0 when skipEmptyLines is true",
+		input: [[0], ['hello']],
+		config: {skipEmptyLines: true},
+		expected: '0\r\nhello'
 	},
 	{
 		description: "Returns empty rows when empty rows are passed and skipEmptyLines is false with headers",
@@ -2075,6 +2190,24 @@ var UNPARSE_TESTS = [
 		input: [{ "Col1": "=danger", "Col2": "@danger", "Col3": "safe" }, { "Col1": "safe=safe", "Col2": "+danger", "Col3": "-danger, danger" }, { "Col1": "'+safe", "Col2": "'@safe", "Col3": "safe, safe" }],
 		config: { escapeFormulae: true },
 		expected: 'Col1,Col2,Col3\r\n"\'=danger","\'@danger",safe\r\nsafe=safe,"\'+danger","\'-danger, danger"\r\n\'+safe,\'@safe,"safe, safe"'
+	},
+	{
+		description: "Escape formulae after converting arrays and objects to text",
+		input: [[['=1+1'], Object('+1+1'), { toString: function() { return '@danger'; } }]],
+		config: { escapeFormulae: true },
+		expected: '"\'=1+1","\'+1+1","\'@danger"'
+	},
+	{
+		description: "Escape converted values with a custom formula expression",
+		input: [[['=1+1'], { toString: function() { return '-1+1'; } }]],
+		config: { escapeFormulae: /^-/ },
+		expected: '=1+1,"\'-1+1"'
+	},
+	{
+		description: "Formula escaping preserves numbers and booleans",
+		input: [[-1, 0, 1, true, false]],
+		config: { escapeFormulae: true },
+		expected: '-1,0,1,true,false'
 	},
 	{
 		description: "Don't escape formulae by default",
@@ -2295,6 +2428,48 @@ var CUSTOM_TESTS = [
 				callback(err);
 				return;
 			}
+		}
+	},
+	{
+		description: "Duplicate values in a data row are not renamed after resume (Regression Test for Issue #998)",
+		expected: [
+			{c1: 'foo, bar', c2: 'foo, bar', c3: 'v1'},
+			{c1: 'foo, bar', c2: 'foo, bar', c3: 'v2'}
+		],
+		run: function(callback) {
+			var rows = [];
+			Papa.parse('c1,c2,c3\n"foo, bar","foo, bar",v1\n"foo, bar","foo, bar",v2\n', {
+				header: true,
+				step: function(results, parser) {
+					parser.pause();
+					rows.push(results.data);
+					parser.resume();
+				},
+				complete: function() {
+					callback(rows);
+				}
+			});
+		}
+	},
+	{
+		description: "Empty trailing fields stay empty after resume (Regression Test for Issue #985)",
+		expected: [
+			{a: '1', b: 'x', c: '', d: ''},
+			{a: '2', b: 'y', c: '', d: ''}
+		],
+		run: function(callback) {
+			var rows = [];
+			Papa.parse('a,b,c,d\n1,x,,\n2,y,,\n', {
+				header: true,
+				step: function(results, parser) {
+					parser.pause();
+					rows.push(results.data);
+					parser.resume();
+				},
+				complete: function() {
+					callback(rows);
+				}
+			});
 		}
 	},
 	{
@@ -2849,7 +3024,93 @@ var CUSTOM_TESTS = [
 			});
 		}
 	},
+	{
+		description: "downloadTimeout aborts a slow remote request with a timeout error",
+		disabled: !XHR_ENABLED,
+		timeout: 5000,
+		expected: true,
+		run: function(callback) {
+			Papa.parse(BASE_PATH + "slow-sample.csv", {
+				download: true,
+				downloadTimeout: 200,
+				error: function(err) {
+					callback(/timed out/i.test(err.message));
+				},
+				complete: function() {
+					callback(false);
+				}
+			});
+		}
+	},
+	{
+		description: "downloadTimeout does not interfere with a request that finishes in time",
+		disabled: !XHR_ENABLED,
+		timeout: 5000,
+		expected: [['A', 'B', 'C'], ['X', 'Y', 'Z']],
+		run: function(callback) {
+			Papa.parse(BASE_PATH + "sample.csv", {
+				download: true,
+				downloadTimeout: 10000,
+				complete: function(results) {
+					callback(results.data);
+				},
+				error: function(err) {
+					callback(err);
+				}
+			});
+		}
+	},
+	{
+		description: "transformHeader is called exactly once per header when streaming in chunks",
+		// Each header must be passed to transformHeader exactly once, with its
+		// original (untransformed) value. Regression test for #1083.
+		expected: ['Col1', 'Col2', 'Col3'],
+		run: function(callback) {
+			var seen = [];
+			var rows = [];
+			for (var i = 0; i < 20; i++)
+				rows.push('a' + i + ',b' + i + ',c' + i);
+			var input = 'Col1,Col2,Col3\r\n' + rows.join('\r\n');
+			Papa.parse(input, {
+				header: true,
+				chunkSize: 10,	// force many chunks so the header row is crossed once
+				transformHeader: function(header) {
+					seen.push(header);
+					return header.toLowerCase();
+				},
+				complete: function() {
+					callback(seen);
+				}
+			});
+		}
+	},
 ];
+
+describe('Pause and resume cursors', function() {
+	it('preserves absolute step cursors after resuming', function(done) {
+		var cursors = [];
+		var rows = [];
+		Papa.parse('a,b\n1,x\n22,yy\n333,zzz', {
+			header: true,
+			delimiter: ',',
+			newline: '\n',
+			chunkSize: 5,
+			step: function(results, parser) {
+				cursors.push(results.meta.cursor);
+				rows.push(results.data);
+				parser.pause();
+				setTimeout(function() {
+					parser.resume();
+				}, 0);
+			},
+			complete: function() {
+				assert.deepEqual(rows, [{a: '1', b: 'x'}, {a: '22', b: 'yy'}, {a: '333', b: 'zzz'}]);
+				assert.deepEqual(cursors, [8, 14, 21]);
+				done();
+			}
+		});
+	});
+});
 
 describe('Custom Tests', function() {
 	function generateTest(test) {
