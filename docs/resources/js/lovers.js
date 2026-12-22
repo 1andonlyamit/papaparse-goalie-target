@@ -27,6 +27,12 @@
 
 var peopleLovePapa = [
 	{
+		link: "http://doctempleapp.com",
+		name: "DocTemple",
+		description: "helps you effortlessly populate .docx documents with .csv data using scalable templating solution.",
+		quote: "Papa Parse made it extremely easy to load user CSV files in the browser. Implementing it was a breeze and it works perfect!"
+	},
+	{
 		link: "https://www.vertex.io",
 		name: "The no-code database of the future.",
 		description: "No-code, Postgres-powered admin, internal tools, and backend suite.",
@@ -114,5 +120,16 @@ var peopleLovePapa = [
 		name: "Retool",
 		description: "A remarkably fast way to build internal tools.",
 		quote: "Papa makes it easy for our users to customize CSV parsing to match their business logic."
+	},
+	{
+		link: "https://www.authier.pm/",
+		name: "Authier",
+		description: "is an open-source password manager that uses Papa Parse for client-side CSV credential imports and CSV exports of credentials and TOTP records."
+	},
+	{
+		link: "https://www.hellodata.ai/",
+		name: "HelloData",
+		description: "Automatic rent surveys with real-time data on over 25M multifamily units nationwide, direct from property websites.",
+		quote: "Papa Parse makes bulk data imports a breeze! It's helped us easily onboard our largest customers. It's robust and a true game-changer."
 	}
 ];

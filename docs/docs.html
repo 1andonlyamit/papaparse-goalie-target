@@ -443,6 +443,7 @@ var csv = Papa.unparse({
 	download: false,
 	downloadRequestHeaders: undefined,
 	downloadRequestBody: undefined,
+	downloadTimeout: undefined,
 	skipEmptyLines: false,
 	chunk: undefined,
 	chunkSize: undefined,
@@ -450,7 +451,8 @@ var csv = Papa.unparse({
 	beforeFirstChunk: undefined,
 	withCredentials: undefined,
 	transform: undefined,
-	delimitersToGuess: [',', '\t', '|', ';', <a href="#readonly">Papa.RECORD_SEP</a>, <a href="#readonly">Papa.UNIT_SEP</a>]
+	delimitersToGuess: [',', '\t', '|', ';', <a href="#readonly">Papa.RECORD_SEP</a>, <a href="#readonly">Papa.UNIT_SEP</a>],
+	skipFirstNLines: 0
 }</code></pre>
 					</div>
 					<div class="clear"></div>
@@ -502,7 +504,8 @@ var csv = Papa.unparse({
 									<code>header</code>
 								</td>
 								<td>
-									If true, the first row of parsed data will be interpreted as field names. An array of field names will be returned in <a href="#meta">meta</a>, and each row of data will be an object of values keyed by field name instead of a simple array. Rows with a different number of fields from the header row will produce an error. Warning: Duplicate field names will overwrite values in previous fields having the same name.
+									If true, the first row of parsed data will be interpreted as field names. An array of field names will be returned in <a href="#meta">meta</a>, and each row of data will be an object of values keyed by field name instead of a simple array. Rows with a different number of fields from the header row will produce an error. 
+									Warning: Duplicated field names will be automatically renamed to avoid values in previous fields having the same name to be overwritten. Renamed fields with original (or transformed by <code>transformHeader</code>) are stored in <code>ParseResult.meta.renamedHeaders</code>
 								</td>
 							</tr>
 							<tr>
@@ -519,7 +522,7 @@ var csv = Papa.unparse({
 									<code>dynamicTyping</code>
 								</td>
 								<td>
-									If true, numeric and boolean data will be converted to their type instead of remaining strings. Numeric data must conform to the definition of a decimal literal. Numerical values greater than <code>2^53</code> or less than <code>-2^53</code> will not be converted to numbers to preserve precision. European-formatted numbers must have commas and dots swapped. If also accepts an object or a function. If object it's values should be a boolean to indicate if dynamic typing should be applied for each column number (or header name if using headers). If it's a function, it should return a boolean value for each field number (or name if using headers) which will be passed as first argument.
+									If true, numeric and boolean data will be converted to their type instead of remaining strings. Numeric data must conform to the definition of a decimal literal. Numerical values greater than <code>2^53</code> or less than <code>-2^53</code> will not be converted to numbers to preserve precision. European-formatted numbers must have commas and dots swapped. It also accepts an object or a function. If it's an object, its values should be a boolean to indicate if dynamic typing should be applied for each column number (or header name if using headers). If it's a function, it should return a boolean value for each field number (or name if using headers) which will be passed as first argument.
 								</td>
 							</tr>
 							<tr>
@@ -527,7 +530,7 @@ var csv = Papa.unparse({
 									<code>preview</code>
 								</td>
 								<td>
-									If &gt; 0, only that many rows will be parsed.
+									If &gt; 0, limits the number of rows returned in the parse results. This does not limit the sample used for automatic delimiter detection, which may examine rows beyond the preview. If the delimiter is known, set it explicitly, for example: <code>Papa.parse(csv, { preview: 1, delimiter: ";" })</code>.
 								</td>
 							</tr>
 							<tr>
@@ -619,6 +622,14 @@ var csv = Papa.unparse({
 							</tr>
 							<tr>
 								<td>
+									<code>downloadTimeout</code>
+								</td>
+								<td>
+									Number of milliseconds after which the download of a remote file is aborted with a timeout error, if it hasn't finished yet. If not set (or <code>0</code>), no timeout is applied. Only used together with <code>download: true</code>.
+								</td>
+							</tr>
+							<tr>
+								<td>
 									<code>skipEmptyLines</code>
 								</td>
 								<td>
@@ -679,6 +690,14 @@ var csv = Papa.unparse({
 								</td>
 								<td>
 									An array of delimiters to guess from if the <code>delimiter</code> option is not set.
+								</td>
+							</tr>
+							<tr>
+								<td>
+									<code>skipFirstNLines</code>
+								</td>
+								<td>
+									To skip first N number of lines when converting a CSV file to JSON 
 								</td>
 							</tr>
 						</table>
@@ -759,11 +778,11 @@ var csv = Papa.unparse({
 [
 	{
 		"Column 1": "foo",
-		"Column 2": "bar"
+		"Column 2": "bar",
 	},
 	{
 		"Column 1": "abc",
-		"Column 2": "def"
+		"Column 2": "def",
 	}
 ]</code></pre>
 					</div>
@@ -811,6 +830,7 @@ var csv = Papa.unparse({
 	aborted:   // Whether process was aborted
 	fields:    // Array of field names
 	truncated: // Whether preview consumed all input
+	renamedHeaders: // Headers that are automatically renamed by the library to avoid duplication. {Column 1_1: 'Column 1' // the later header 'Column 1' was renamed to 'Column 1_1'}
 }</code></pre>
 					</div>
 					<div class="grid-50">
@@ -862,6 +882,12 @@ var csv = Papa.unparse({
 								<td><code>Papa.BAD_DELIMITERS</code></td>
 								<td>
 									An array of characters that are not allowed as delimiters (<code>\r, \n, ", \ufeff</code>).
+								</td>
+							</tr>
+							<tr>
+								<td><code>Papa.BYTE_ORDER_MARK</code></td>
+								<td>
+									The unicode <a href="https://en.wikipedia.org/wiki/Byte_order_mark">Byte Order Mark</a> (<code>\ufeff</code>).
 								</td>
 							</tr>
 							<tr>
