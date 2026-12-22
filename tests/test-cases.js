@@ -671,6 +671,26 @@ var CORE_PARSER_TESTS = [
 			}
 		}
 	},
+	{
+		description: "Empty delimiter defaults to comma",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimiter: '' },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [],
+			meta: { delimiter: ',' }
+		}
+	},
+	{
+		description: "Empty delimiter defaults to comma without quotes",
+		input: 'a,b,c\nd,e,f',
+		config: { delimiter: '' },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [],
+			meta: { delimiter: ',' }
+		}
+	},
 
 ];
 
@@ -951,6 +971,28 @@ var PARSE_TESTS = [
 		expected: {
 			data: [['a', 'b', 'c']],
 			errors: []
+		}
+	},
+	{
+		description: "Callback delimiter returning an empty string",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimiter: function() { return ''; } },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: []
+		}
+	},
+	{
+		description: "Empty string in delimitersToGuess",
+		input: 'a,"b",c\nd,e,f',
+		config: { delimitersToGuess: [''] },
+		expected: {
+			data: [['a', 'b', 'c'], ['d', 'e', 'f']],
+			errors: [{
+				"type": "Delimiter",
+				"code": "UndetectableDelimiter",
+				"message": "Unable to auto-detect delimiting character; defaulted to ','"
+			}]
 		}
 	},
 	{
@@ -2198,6 +2240,24 @@ var UNPARSE_TESTS = [
 		expected: 'Col1,Col2,Col3\r\n"\'=danger","\'@danger",safe\r\nsafe=safe,"\'+danger","\'-danger, danger"\r\n\'+safe,\'@safe,"safe, safe"'
 	},
 	{
+		description: "Escape formulae after converting arrays and objects to text",
+		input: [[['=1+1'], Object('+1+1'), { toString: function() { return '@danger'; } }]],
+		config: { escapeFormulae: true },
+		expected: '"\'=1+1","\'+1+1","\'@danger"'
+	},
+	{
+		description: "Escape converted values with a custom formula expression",
+		input: [[['=1+1'], { toString: function() { return '-1+1'; } }]],
+		config: { escapeFormulae: /^-/ },
+		expected: '=1+1,"\'-1+1"'
+	},
+	{
+		description: "Formula escaping preserves numbers and booleans",
+		input: [[-1, 0, 1, true, false]],
+		config: { escapeFormulae: true },
+		expected: '-1,0,1,true,false'
+	},
+	{
 		description: "Don't escape formulae by default",
 		input: [{ "Col1": "=danger", "Col2": "@danger", "Col3": "safe" }, { "Col1": "safe=safe", "Col2": "+danger", "Col3": "-danger, danger" }, { "Col1": "'+safe", "Col2": "'@safe", "Col3": "safe, safe" }],
 		expected: 'Col1,Col2,Col3\r\n=danger,@danger,safe\r\nsafe=safe,+danger,"-danger, danger"\r\n\'+safe,\'@safe,"safe, safe"'
@@ -3048,6 +3108,32 @@ var CUSTOM_TESTS = [
 		}
 	},
 ];
+
+describe('Pause and resume cursors', function() {
+	it('preserves absolute step cursors after resuming', function(done) {
+		var cursors = [];
+		var rows = [];
+		Papa.parse('a,b\n1,x\n22,yy\n333,zzz', {
+			header: true,
+			delimiter: ',',
+			newline: '\n',
+			chunkSize: 5,
+			step: function(results, parser) {
+				cursors.push(results.meta.cursor);
+				rows.push(results.data);
+				parser.pause();
+				setTimeout(function() {
+					parser.resume();
+				}, 0);
+			},
+			complete: function() {
+				assert.deepEqual(rows, [{a: '1', b: 'x'}, {a: '22', b: 'yy'}, {a: '333', b: 'zzz'}]);
+				assert.deepEqual(cursors, [8, 14, 21]);
+				done();
+			}
+		});
+	});
+});
 
 describe('Custom Tests', function() {
 	function generateTest(test) {
