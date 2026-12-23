@@ -1059,7 +1059,7 @@ License: MIT
 			var rowCursors = IS_PAPA_WORKER && _config.step ? new WeakMap() : null;
 			_parser = new Parser(parserConfig, rowCursors);
 			_results = _parser.parse(_input, baseIndex, ignoreLastRow);
-				processResults(rowCursors);
+			processResults(rowCursors);
 			return _paused ? { meta: { paused: true, cursor: _results.meta.cursor } } : (_results || { meta: { paused: false } });
 		};
 
