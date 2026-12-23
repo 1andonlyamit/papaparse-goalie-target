@@ -376,7 +376,8 @@ License: MIT
 							csv += _delimiter;
 						var colIdx = hasHeader && dataKeyedByField ? fields[col] : col;
 						var value = _scannedObjectKeys && !Object.prototype.hasOwnProperty.call(data[row], colIdx)
-							? undefined : data[row][colIdx];
+							? undefined
+							: data[row][colIdx];
 						csv += safe(value, col);
 					}
 					if (row < data.length - 1 && (!skipEmptyLines || (maxCol > 0 && !nullLine)))
