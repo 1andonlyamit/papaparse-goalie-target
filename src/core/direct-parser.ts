@@ -211,8 +211,8 @@ export class DirectParser {
 
     // Try number
     if (/^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/.test(value)) {
-      const num = parseFloat(value);
-      if (!isNaN(num)) {
+      const num = Number.parseFloat(value);
+      if (!Number.isNaN(num)) {
         // Check for safe integer range
         const MAX_SAFE_FLOAT = 2 ** 53;
         const MIN_SAFE_FLOAT = -MAX_SAFE_FLOAT;

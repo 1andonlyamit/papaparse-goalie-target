@@ -52,7 +52,7 @@ export class APIReflectionTester {
    */
   extractAPISurface(papa: any, version: string): APISurface {
     const properties: APIProperty[] = [];
-    const keys = Object.keys(papa).sort();
+    const keys = Object.keys(papa).sort((a, b) => a.localeCompare(b));
 
     for (const key of keys) {
       const descriptor = Object.getOwnPropertyDescriptor(papa, key);
@@ -78,7 +78,7 @@ export class APIReflectionTester {
         type = "object";
         // For objects, capture keys for structure verification
         value = {
-          keys: Object.keys(value).sort(),
+          keys: Object.keys(value).sort((a, b) => a.localeCompare(b)),
           constructor: value.constructor?.name || "Object",
         };
       }

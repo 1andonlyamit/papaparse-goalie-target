@@ -60,7 +60,7 @@ export class ChunkStreamer {
   constructor(config: ChunkStreamerConfig) {
     // Deep-copy the config so we can edit it
     const configCopy = { ...config };
-    configCopy.chunkSize = parseInt(String(configCopy.chunkSize)) || undefined;
+    configCopy.chunkSize = Number.parseInt(String(configCopy.chunkSize)) || undefined;
     if (!config.step && !config.chunk) {
       configCopy.chunkSize = undefined; // disable Range header if not streaming; bad values break IIS - see issue #196
     }
@@ -69,7 +69,7 @@ export class ChunkStreamer {
     this._config = configCopy; // persist the copy to the caller
 
     // Pre-compute constants for performance
-    this._skipLines = parseInt(String(configCopy.skipFirstNLines || 0)) || 0;
+    this._skipLines = Number.parseInt(String(configCopy.skipFirstNLines || 0)) || 0;
     this._hasSkip = this._skipLines > 0;
     this._newline = configCopy.newline as "\r" | "\n" | "\r\n" | undefined;
     this._hasBeforeFirstChunk = isFunction(configCopy.beforeFirstChunk);

@@ -509,10 +509,10 @@ export class PerformanceBenchmark {
       // Handle special cases for performance ratio
       let performancePercent: string;
       let performanceIcon = "";
-      if (isNaN(comparison.performanceRatio)) {
+      if (Number.isNaN(comparison.performanceRatio)) {
         performancePercent = "N/A";
         performanceIcon = "⚪";
-      } else if (!isFinite(comparison.performanceRatio)) {
+      } else if (!Number.isFinite(comparison.performanceRatio)) {
         performancePercent = "∞";
         performanceIcon = "🚀";
       } else {
@@ -542,12 +542,12 @@ export class PerformanceBenchmark {
 
       // Handle special cases for rows per second
       const legacyRowsPerSec =
-        legacyResult.rowsPerSecond === null || isNaN(legacyResult.rowsPerSecond)
+        legacyResult.rowsPerSecond === null || Number.isNaN(legacyResult.rowsPerSecond)
           ? "N/A"
           : legacyResult.rowsPerSecond.toLocaleString();
 
       let modernRowsPerSec: string;
-      if (modernResult.rowsPerSecond === null || isNaN(modernResult.rowsPerSecond)) {
+      if (modernResult.rowsPerSecond === null || Number.isNaN(modernResult.rowsPerSecond)) {
         modernRowsPerSec = "⚪ N/A";
       } else {
         // Add performance direction indicator to modern rows/sec
