@@ -1,6 +1,6 @@
 /* @license
 Papa Parse
-v5.7.1
+v5.7.2
 https://github.com/mholt/PapaParse
 License: MIT
 */
@@ -461,6 +461,9 @@ License: MIT
 			var results = this._handle.parse(aggregate, this._baseIndex, !this._finished);
 
 			if (this._handle.paused() || this._handle.aborted()) {
+				// Resume parses only the unconsumed input, so retain its absolute offset.
+				if (this._handle.paused())
+					this._baseIndex = results.meta.cursor;
 				this._halted = true;
 				return;
 			}
@@ -1056,8 +1059,8 @@ License: MIT
 			var rowCursors = IS_PAPA_WORKER && _config.step ? new WeakMap() : null;
 			_parser = new Parser(parserConfig, rowCursors);
 			_results = _parser.parse(_input, baseIndex, ignoreLastRow);
-			processResults(rowCursors);
-			return _paused ? { meta: { paused: true } } : (_results || { meta: { paused: false } });
+				processResults(rowCursors);
+			return _paused ? { meta: { paused: true, cursor: _results.meta.cursor } } : (_results || { meta: { paused: false } });
 		};
 
 		this.paused = function()
