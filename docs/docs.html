@@ -443,6 +443,7 @@ var csv = Papa.unparse({
 	download: false,
 	downloadRequestHeaders: undefined,
 	downloadRequestBody: undefined,
+	downloadTimeout: undefined,
 	skipEmptyLines: false,
 	chunk: undefined,
 	chunkSize: undefined,
@@ -529,7 +530,7 @@ var csv = Papa.unparse({
 									<code>preview</code>
 								</td>
 								<td>
-									If &gt; 0, only that many rows will be parsed.
+									If &gt; 0, limits the number of rows returned in the parse results. This does not limit the sample used for automatic delimiter detection, which may examine rows beyond the preview. If the delimiter is known, set it explicitly, for example: <code>Papa.parse(csv, { preview: 1, delimiter: ";" })</code>.
 								</td>
 							</tr>
 							<tr>
@@ -617,6 +618,14 @@ var csv = Papa.unparse({
 								</td>
 								<td>
 									Use POST request on the URL of the download option. The value passed will be set as the body of the request.
+								</td>
+							</tr>
+							<tr>
+								<td>
+									<code>downloadTimeout</code>
+								</td>
+								<td>
+									Number of milliseconds after which the download of a remote file is aborted with a timeout error, if it hasn't finished yet. If not set (or <code>0</code>), no timeout is applied. Only used together with <code>download: true</code>.
 								</td>
 							</tr>
 							<tr>
@@ -770,12 +779,10 @@ var csv = Papa.unparse({
 	{
 		"Column 1": "foo",
 		"Column 2": "bar",
-		"Column 1": "foo1",
 	},
 	{
 		"Column 1": "abc",
 		"Column 2": "def",
-		"Column 1": "abc1",
 	}
 ]</code></pre>
 					</div>
@@ -877,6 +884,12 @@ var csv = Papa.unparse({
 								<td><code>Papa.BAD_DELIMITERS</code></td>
 								<td>
 									An array of characters that are not allowed as delimiters (<code>\r, \n, ", \ufeff</code>).
+								</td>
+							</tr>
+							<tr>
+								<td><code>Papa.BYTE_ORDER_MARK</code></td>
+								<td>
+									The unicode <a href="https://en.wikipedia.org/wiki/Byte_order_mark">Byte Order Mark</a> (<code>\ufeff</code>).
 								</td>
 							</tr>
 							<tr>
